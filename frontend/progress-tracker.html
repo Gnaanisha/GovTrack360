@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Tracker — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <h1 class="section-title">Preparation Progress Tracker</h1>
+  <p class="section-sub">Log completed subjects and topics to see your overall preparation percentage.</p>
+
+  <div class="card mb-24">
+    <div class="flex-between flex-wrap gap-16">
+      <div>
+        <div class="card-title">Overall Preparation</div>
+        <div style="font-family:'Space Grotesk';font-size:32px;font-weight:700;color:var(--navy-950);" id="overallPct">0%</div>
+      </div>
+      <div style="flex:1;min-width:220px;">
+        <div class="progress-track"><div class="progress-fill" id="overallBar" style="width:0%"></div></div>
+        <p class="text-soft mt-8" style="font-size:12.5px;" id="overallMeta">0 topics tracked</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">Log / Update Progress</div>
+      <div id="alert-box" class="mt-16"></div>
+      <form id="progressForm" class="mt-16">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="subject" required placeholder="e.g. Quantitative Aptitude">
+          </div>
+          <div class="form-group">
+            <label>Topic</label>
+            <input type="text" id="topic" placeholder="e.g. Time and Work">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Status</label>
+            <select id="status">
+              <option value="PENDING">Pending</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Progress % (0-100)</label>
+            <input type="number" id="progressPercentage" min="0" max="100" value="0" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Progress</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pending / In-Progress Topics</div>
+      <div id="pendingList" class="mt-16">Loading&hellip;</div>
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <div class="card-title">All Tracked Topics</div>
+    <div id="allList" class="mt-16">Loading&hellip;</div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const user = Auth.requireStudent();
+renderNavbar("progress");
+
+function statusBadge(status) {
+  const cls = status === "COMPLETED" ? "badge-completed" : status === "IN_PROGRESS" ? "badge-progress" : "badge-pending";
+  return `<span class="badge ${cls}">${status.replace("_"," ")}</span>`;
+}
+
+async function loadSummary() {
+  try {
+    const summary = await api.get(`/progress/user/${user.id}/summary`);
+    const pct = Math.round(summary.overallProgressPercentage);
+    document.getElementById("overallPct").textContent = pct + "%";
+    document.getElementById("overallBar").style.width = pct + "%";
+    document.getElementById("overallMeta").textContent =
+      `${summary.totalTopicsTracked} topics tracked · ${summary.completedTopics} completed`;
+
+    const pendingList = document.getElementById("pendingList");
+    pendingList.innerHTML = summary.pendingTopics.length ? summary.pendingTopics.map(p => `
+      <div class="flex-between mt-8" style="padding:8px 0;border-bottom:1px solid var(--line);">
+        <div>
+          <strong>${escapeHtml(p.subject)}</strong>
+          ${p.topic ? `<span class="text-soft"> — ${escapeHtml(p.topic)}</span>` : ""}
+        </div>
+        ${statusBadge(p.status)}
+      </div>
+    `).join("") : `<div class="empty-state">No pending topics. Great work!</div>`;
+  } catch (err) {
+    showAlert("alert-box", "Could not load progress summary.");
+  }
+}
+
+async function loadAll() {
+  try {
+    const records = await api.get(`/progress/user/${user.id}`);
+    const list = document.getElementById("allList");
+    list.innerHTML = records.length ? `
+      <table>
+        <thead><tr><th>Subject</th><th>Topic</th><th>Status</th><th>Progress</th><th></th></tr></thead>
+        <tbody>
+          ${records.map(r => `
+            <tr>
+              <td>${escapeHtml(r.subject)}</td>
+              <td>${escapeHtml(r.topic || "—")}</td>
+              <td>${statusBadge(r.status)}</td>
+              <td style="width:140px;">
+                <div class="progress-track"><div class="progress-fill" style="width:${r.progressPercentage}%"></div></div>
+              </td>
+              <td><button class="btn btn-danger btn-sm" onclick="deleteRecord(${r.id})">Delete</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    ` : `<div class="empty-state">No progress records yet.</div>`;
+  } catch (err) {
+    document.getElementById("allList").innerHTML = `<div class="empty-state">Could not load records.</div>`;
+  }
+}
+
+async function deleteRecord(id) {
+  if (!confirm("Delete this progress record?")) return;
+  try {
+    await api.del(`/progress/${id}`);
+    loadSummary();
+    loadAll();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+document.getElementById("progressForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAlert("alert-box");
+  const payload = {
+    userId: user.id,
+    subject: document.getElementById("subject").value.trim(),
+    topic: document.getElementById("topic").value.trim(),
+    status: document.getElementById("status").value,
+    progressPercentage: parseFloat(document.getElementById("progressPercentage").value)
+  };
+  try {
+    await api.post("/progress", payload);
+    showAlert("alert-box", "Progress saved.", "success");
+    e.target.reset();
+    document.getElementById("progressPercentage").value = 0;
+    loadSummary();
+    loadAll();
+  } catch (err) {
+    showAlert("alert-box", err.message);
+  }
+});
+
+loadSummary();
+loadAll();
+</script>
+</body>
+</html>

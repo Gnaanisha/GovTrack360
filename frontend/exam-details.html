@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Information Hub — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <h1 class="section-title">Exam Information Hub</h1>
+  <p class="section-sub">Browse, search and filter every government exam listed on the platform.</p>
+
+  <div class="card mb-24">
+    <div class="flex gap-12 flex-wrap">
+      <input type="text" id="searchBox" placeholder="Search exam name..." style="flex:2;min-width:200px;">
+      <select id="categoryFilter" style="flex:1;min-width:160px;">
+        <option value="">All Categories</option>
+        <option>SSC</option>
+        <option>Banking</option>
+        <option>Railway</option>
+        <option>Defence</option>
+        <option>State PSC</option>
+        <option>Technical</option>
+      </select>
+      <button class="btn btn-primary" id="searchBtn">Search</button>
+      <button class="btn btn-outline" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div id="examList" class="grid grid-2">Loading exams&hellip;</div>
+
+  <!-- Detail Modal-ish panel -->
+  <div id="detailPanel" class="card mt-24 hidden"></div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/exam-details.js"></script>
+</body>
+</html>

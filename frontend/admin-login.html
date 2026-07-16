@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="seal" style="width:44px;height:44px;font-size:17px;">GC</div>
+    <h1>Admin Login</h1>
+    <p class="auth-sub">Manage exams, notifications and platform content</p>
+
+    <div id="alert-box"></div>
+
+    <form id="adminLoginForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" required placeholder="admin">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" required placeholder="Enter admin password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Login as Admin</button>
+    </form>
+
+    <div class="auth-switch"><a href="login.html">&larr; Back to Student Login</a></div>
+    <p class="text-soft" style="text-align:center;font-size:12px;margin-top:18px;">
+      Demo credentials: <strong>admin</strong> / <strong>admin123</strong>
+    </p>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAlert("alert-box");
+  const email = document.getElementById("username").value.trim(); // backend reuses email field as username
+  const password = document.getElementById("password").value;
+
+  try {
+    const admin = await api.post("/admin/login", { email, password });
+    Auth.setAdmin(admin);
+    window.location.href = "admin-dashboard.html";
+  } catch (err) {
+    showAlert("alert-box", err.message);
+  }
+});
+</script>
+</body>
+</html>

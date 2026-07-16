@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eligible Exams — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <div class="flex-between flex-wrap gap-16 mb-16">
+    <div>
+      <h1 class="section-title">Smart Exam Eligibility Finder</h1>
+      <p class="section-sub">Matched against your age, qualification, department and skills.</p>
+    </div>
+    <button class="btn btn-amber" id="runCheckBtn">Run Eligibility Check</button>
+  </div>
+
+  <div id="alert-box"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="eligible">Eligible</button>
+    <button class="tab-btn" data-tab="not-eligible">Not Eligible</button>
+  </div>
+
+  <div id="eligibleTab">
+    <div id="eligibleList" class="grid grid-2">Run a check to see your matches.</div>
+  </div>
+  <div id="notEligibleTab" class="hidden">
+    <div id="notEligibleList" class="grid grid-2"></div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/eligible-exams.js"></script>
+</script>
+</body>
+</html>

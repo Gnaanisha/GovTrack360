@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Tracker — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <div class="flex-between flex-wrap gap-16 mb-16">
+    <div>
+      <h1 class="section-title">Application Journey Tracker</h1>
+      <p class="section-sub">Track each exam application from start to result.</p>
+    </div>
+    <button class="btn btn-amber" id="addBtn">+ Track New Application</button>
+  </div>
+
+  <div id="alert-box"></div>
+
+  <div id="addPanel" class="card mb-24 hidden">
+    <div class="card-title">Start Tracking a New Exam Application</div>
+    <div class="form-group mt-16">
+      <label>Select Exam</label>
+      <select id="examSelect"></select>
+    </div>
+    <button class="btn btn-primary" id="confirmAddBtn">Start Tracking</button>
+  </div>
+
+  <div id="trackerList">Loading&hellip;</div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const user = Auth.requireStudent();
+renderNavbar("apps");
+
+const STAGES = ["APPLICATION_STARTED","APPLICATION_SUBMITTED","FEE_PAID","ADMIT_CARD_RELEASED","EXAM_COMPLETED","RESULT_PUBLISHED"];
+const STAGE_LABELS = {
+  APPLICATION_STARTED: "Started",
+  APPLICATION_SUBMITTED: "Submitted",
+  FEE_PAID: "Fee Paid",
+  ADMIT_CARD_RELEASED: "Admit Card",
+  EXAM_COMPLETED: "Exam Done",
+  RESULT_PUBLISHED: "Result Out"
+};
+
+document.getElementById("addBtn").addEventListener("click", () => {
+  document.getElementById("addPanel").classList.toggle("hidden");
+});
+
+async function loadExamOptions() {
+  try {
+    const exams = await api.get("/exams");
+    document.getElementById("examSelect").innerHTML = exams.map(e =>
+      `<option value="${e.id}">${escapeHtml(e.examName)}</option>`).join("");
+  } catch (err) { /* ignore */ }
+}
+
+function stageTrackHtml(currentStatus) {
+  const currentIdx = STAGES.indexOf(currentStatus);
+  return `
+    <div class="stage-track">
+      ${STAGES.map((stage, idx) => {
+        let cls = "";
+        if (idx < currentIdx) cls = "done";
+        else if (idx === currentIdx) cls = "current";
+        return `
+          <div class="stage-node ${cls}">
+            <div class="line"></div>
+            <div class="dot">${idx < currentIdx ? "✓" : idx + 1}</div>
+            <div class="label">${STAGE_LABELS[stage]}</div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+async function loadTrackers() {
+  try {
+    const trackers = await api.get(`/application-tracker/user/${user.id}`);
+    const box = document.getElementById("trackerList");
+    box.innerHTML = trackers.length ? trackers.map(t => `
+      <div class="card mb-16">
+        <div class="flex-between flex-wrap gap-8">
+          <div>
+            <h3 style="margin:0;font-size:16px;">${escapeHtml(t.exam.examName)}</h3>
+            <span class="text-soft" style="font-size:12.5px;">${escapeHtml(t.exam.organization)}</span>
+          </div>
+          <div class="flex gap-8">
+            <select onchange="updateStatus(${t.id}, this.value)" style="width:auto;">
+              ${STAGES.map(s => `<option value="${s}" ${s === t.status ? "selected" : ""}>${STAGE_LABELS[s]}</option>`).join("")}
+            </select>
+            <button class="btn btn-danger btn-sm" onclick="deleteTracker(${t.id})">Remove</button>
+          </div>
+        </div>
+        ${stageTrackHtml(t.status)}
+        ${t.notes ? `<p class="text-soft mt-8" style="font-size:13px;">Notes: ${escapeHtml(t.notes)}</p>` : ""}
+      </div>
+    `).join("") : `<div class="empty-state">No applications tracked yet. Click "Track New Application" to begin.</div>`;
+  } catch (err) {
+    document.getElementById("trackerList").innerHTML = `<div class="empty-state">Could not load tracker data.</div>`;
+  }
+}
+
+async function updateStatus(id, status) {
+  try {
+    await api.put(`/application-tracker/${id}/status`, { status });
+    loadTrackers();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteTracker(id) {
+  if (!confirm("Remove this application from tracking?")) return;
+  try {
+    await api.del(`/application-tracker/${id}`);
+    loadTrackers();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+document.getElementById("confirmAddBtn").addEventListener("click", async () => {
+  clearAlert("alert-box");
+  const examId = parseInt(document.getElementById("examSelect").value, 10);
+  try {
+    await api.post("/application-tracker/start", { userId: user.id, examId });
+    showAlert("alert-box", "Application tracking started.", "success");
+    document.getElementById("addPanel").classList.add("hidden");
+    loadTrackers();
+  } catch (err) {
+    showAlert("alert-box", err.message);
+  }
+});
+
+loadExamOptions();
+loadTrackers();
+</script>
+</body>
+</html>

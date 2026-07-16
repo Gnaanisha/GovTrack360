@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <h1 class="section-title" id="welcomeHeading">Welcome back</h1>
+  <p class="section-sub">Here's a snapshot of your exam preparation journey.</p>
+
+  <div class="grid grid-4 mb-24">
+    <div class="stat-card">
+      <div class="stat-num" id="statEligible">—</div>
+      <div class="stat-label">Eligible Exams</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statProgress">—</div>
+      <div class="stat-label">Overall Preparation %</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statWeak">—</div>
+      <div class="stat-label">Weak Topics Flagged</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statApps">—</div>
+      <div class="stat-label">Applications Tracked</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">Upcoming Deadlines</div>
+      <div id="deadlineList" class="mt-16">Loading&hellip;</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Quick Actions</div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr; gap:12px; margin-top:16px;">
+        <a href="eligible-exams.html" class="btn btn-outline">Run Eligibility Check</a>
+        <a href="study-planner.html" class="btn btn-outline">Build Study Plan</a>
+        <a href="weak-analysis.html" class="btn btn-outline">Log Mock Test Mistakes</a>
+        <a href="application-tracker.html" class="btn btn-outline">Update Application</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <div class="card-title">Recent Notifications</div>
+    <div id="notifList" class="mt-16">Loading&hellip;</div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/dashboard.js"></script>
+
+</script>
+</body>
+</html>

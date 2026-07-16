@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <h1 class="section-title">Admin Dashboard</h1>
+  <p class="section-sub">Manage government exams, notifications and view registered students.</p>
+
+  <div class="grid grid-4 mb-24">
+    <div class="stat-card"><div class="stat-num" id="statExams">—</div><div class="stat-label">Exams Listed</div></div>
+    <div class="stat-card"><div class="stat-num" id="statStudents">—</div><div class="stat-label">Registered Students</div></div>
+    <div class="stat-card"><div class="stat-num" id="statNotifs">—</div><div class="stat-label">Notifications Sent</div></div>
+    <div class="stat-card"><div class="stat-num" id="statUpcoming">—</div><div class="stat-label">Deadlines This Month</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="exams">Manage Exams</button>
+    <button class="tab-btn" data-tab="notifs">Notifications</button>
+    <button class="tab-btn" data-tab="students">Students</button>
+  </div>
+
+  <!-- ============ EXAMS TAB ============ -->
+  <div id="tab-exams">
+    <div class="flex-between mb-16">
+      <div id="alert-box-exam" style="flex:1;"></div>
+      <button class="btn btn-amber" id="newExamBtn">+ Add New Exam</button>
+    </div>
+
+    <div id="examFormPanel" class="card mb-24 hidden">
+      <div class="card-title" id="examFormTitle">Add New Exam</div>
+      <form id="examForm" class="mt-16">
+        <input type="hidden" id="examId">
+        <div class="form-row">
+          <div class="form-group"><label>Exam Name</label><input type="text" id="examName" required></div>
+          <div class="form-group"><label>Organization</label><input type="text" id="organization" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="category">
+              <option>SSC</option><option>Banking</option><option>Railway</option>
+              <option>Defence</option><option>State PSC</option><option>Technical</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Eligibility Qualification</label><input type="text" id="eligibilityQualification" placeholder="e.g. Bachelor"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Eligible Departments (comma separated, or "Any")</label><input type="text" id="eligibleDepartments" placeholder="Any"></div>
+          <div class="form-group"><label>Required Skills (comma separated)</label><input type="text" id="requiredSkills"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Minimum Age</label><input type="number" id="minAge" min="15" max="60"></div>
+          <div class="form-group"><label>Maximum Age</label><input type="number" id="maxAge" min="15" max="65"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Application Start Date</label><input type="date" id="applicationStartDate"></div>
+          <div class="form-group"><label>Application End Date</label><input type="date" id="applicationEndDate"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Exam Date</label><input type="date" id="examDate"></div>
+          <div class="form-group"><label>Result Date</label><input type="date" id="resultDate"></div>
+        </div>
+        <div class="form-group"><label>Syllabus</label><textarea id="syllabus"></textarea></div>
+        <div class="form-group"><label>Selection Process</label><textarea id="selectionProcess"></textarea></div>
+        <div class="flex gap-8">
+          <button type="submit" class="btn btn-primary">Save Exam</button>
+          <button type="button" class="btn btn-outline" id="cancelExamBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead><tr><th>Exam</th><th>Category</th><th>Applications Close</th><th>Exam Date</th><th></th></tr></thead>
+        <tbody id="examTableBody"><tr><td colspan="5">Loading&hellip;</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ NOTIFICATIONS TAB ============ -->
+  <div id="tab-notifs" class="hidden">
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-title">Send a Notification / Exam Update</div>
+        <div id="alert-box-notif" class="mt-16"></div>
+        <form id="notifForm" class="mt-16">
+          <div class="form-group">
+            <label>Related Exam (optional)</label>
+            <select id="notifExamId"><option value="">General (no specific exam)</option></select>
+          </div>
+          <div class="form-group"><label>Title</label><input type="text" id="notifTitle" required></div>
+          <div class="form-group"><label>Message</label><textarea id="notifMessage" required></textarea></div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="notifType">
+              <option value="GENERAL">General</option>
+              <option value="DEADLINE_ALERT">Deadline Alert</option>
+              <option value="EXAM_DATE_ALERT">Exam Date Alert</option>
+              <option value="RESULT_ALERT">Result Alert</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Send Notification</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title">Sent Notifications</div>
+        <div id="notifList" class="mt-16">Loading&hellip;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STUDENTS TAB ============ -->
+  <div id="tab-students" class="hidden">
+    <div class="card">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Age</th><th>Qualification</th><th>Department</th><th>Interested Category</th></tr></thead>
+        <tbody id="studentTableBody"><tr><td colspan="6">Loading&hellip;</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const admin = Auth.requireAdmin();
+renderAdminNavbar();
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["exams", "notifs", "students"].forEach(t => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", btn.dataset.tab !== t);
+    });
+  });
+});
+
+// ---------------- Stats ----------------
+async function loadStats() {
+  try {
+    const exams = await api.get("/exams");
+    document.getElementById("statExams").textContent = exams.length;
+    const now = new Date();
+    const thisMonthCount = exams.filter(e => {
+      if (!e.applicationEndDate) return false;
+      const d = new Date(e.applicationEndDate);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    }).length;
+    document.getElementById("statUpcoming").textContent = thisMonthCount;
+  } catch {}
+  try {
+    const students = await api.get("/users");
+    document.getElementById("statStudents").textContent = students.length;
+  } catch {}
+  try {
+    const notifs = await api.get("/notifications");
+    document.getElementById("statNotifs").textContent = notifs.length;
+  } catch {}
+}
+
+// ---------------- Exams CRUD ----------------
+document.getElementById("newExamBtn").addEventListener("click", () => {
+  resetExamForm();
+  document.getElementById("examFormTitle").textContent = "Add New Exam";
+  document.getElementById("examFormPanel").classList.remove("hidden");
+  document.getElementById("examFormPanel").scrollIntoView({ behavior: "smooth" });
+});
+document.getElementById("cancelExamBtn").addEventListener("click", () => {
+  document.getElementById("examFormPanel").classList.add("hidden");
+});
+
+function resetExamForm() {
+  document.getElementById("examForm").reset();
+  document.getElementById("examId").value = "";
+}
+
+function fillExamForm(exam) {
+  document.getElementById("examId").value = exam.id;
+  document.getElementById("examName").value = exam.examName || "";
+  document.getElementById("organization").value = exam.organization || "";
+  document.getElementById("category").value = exam.category || "SSC";
+  document.getElementById("eligibilityQualification").value = exam.eligibilityQualification || "";
+  document.getElementById("eligibleDepartments").value = exam.eligibleDepartments || "";
+  document.getElementById("requiredSkills").value = exam.requiredSkills || "";
+  document.getElementById("minAge").value = exam.minAge ?? "";
+  document.getElementById("maxAge").value = exam.maxAge ?? "";
+  document.getElementById("applicationStartDate").value = exam.applicationStartDate || "";
+  document.getElementById("applicationEndDate").value = exam.applicationEndDate || "";
+  document.getElementById("examDate").value = exam.examDate || "";
+  document.getElementById("resultDate").value = exam.resultDate || "";
+  document.getElementById("syllabus").value = exam.syllabus || "";
+  document.getElementById("selectionProcess").value = exam.selectionProcess || "";
+}
+
+async function loadExamTable() {
+  try {
+    const exams = await api.get("/exams");
+    const body = document.getElementById("examTableBody");
+    body.innerHTML = exams.length ? exams.map(e => `
+      <tr>
+        <td><strong>${escapeHtml(e.examName)}</strong><br><span class="text-soft" style="font-size:12px;">${escapeHtml(e.organization)}</span></td>
+        <td><span class="badge badge-neutral">${escapeHtml(e.category || 'General')}</span></td>
+        <td>${formatDate(e.applicationEndDate)}</td>
+        <td>${formatDate(e.examDate)}</td>
+        <td>
+          <div class="flex gap-8">
+            <button class="btn btn-outline btn-sm" onclick='editExam(${e.id})'>Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteExam(${e.id})">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="5"><div class="empty-state">No exams added yet.</div></td></tr>`;
+
+    // Populate notification exam dropdown too
+    const notifSelect = document.getElementById("notifExamId");
+    notifSelect.innerHTML = `<option value="">General (no specific exam)</option>` +
+      exams.map(e => `<option value="${e.id}">${escapeHtml(e.examName)}</option>`).join("");
+  } catch (err) {
+    document.getElementById("examTableBody").innerHTML = `<tr><td colspan="5">Could not load exams. Is the backend running?</td></tr>`;
+  }
+}
+
+async function editExam(id) {
+  try {
+    const exam = await api.get(`/exams/${id}`);
+    fillExamForm(exam);
+    document.getElementById("examFormTitle").textContent = "Edit Exam";
+    document.getElementById("examFormPanel").classList.remove("hidden");
+    document.getElementById("examFormPanel").scrollIntoView({ behavior: "smooth" });
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function deleteExam(id) {
+  if (!confirm("Delete this exam? This cannot be undone.")) return;
+  try {
+    await api.del(`/exams/${id}`);
+    loadExamTable();
+    loadStats();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+document.getElementById("examForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAlert("alert-box-exam");
+  const id = document.getElementById("examId").value;
+  const payload = {
+    examName: document.getElementById("examName").value.trim(),
+    organization: document.getElementById("organization").value.trim(),
+    category: document.getElementById("category").value,
+    eligibilityQualification: document.getElementById("eligibilityQualification").value.trim(),
+    eligibleDepartments: document.getElementById("eligibleDepartments").value.trim(),
+    requiredSkills: document.getElementById("requiredSkills").value.trim(),
+    minAge: document.getElementById("minAge").value ? parseInt(document.getElementById("minAge").value, 10) : null,
+    maxAge: document.getElementById("maxAge").value ? parseInt(document.getElementById("maxAge").value, 10) : null,
+    applicationStartDate: document.getElementById("applicationStartDate").value || null,
+    applicationEndDate: document.getElementById("applicationEndDate").value || null,
+    examDate: document.getElementById("examDate").value || null,
+    resultDate: document.getElementById("resultDate").value || null,
+    syllabus: document.getElementById("syllabus").value.trim(),
+    selectionProcess: document.getElementById("selectionProcess").value.trim()
+  };
+  try {
+    if (id) {
+      await api.put(`/exams/${id}`, payload);
+      showAlert("alert-box-exam", "Exam updated successfully.", "success");
+    } else {
+      await api.post("/exams", payload);
+      showAlert("alert-box-exam", "Exam added successfully.", "success");
+    }
+    document.getElementById("examFormPanel").classList.add("hidden");
+    loadExamTable();
+    loadStats();
+  } catch (err) {
+    let msg = err.message;
+    if (err.details && typeof err.details === "object") msg += ": " + Object.values(err.details).join(", ");
+    showAlert("alert-box-exam", msg);
+  }
+});
+
+// ---------------- Notifications ----------------
+async function loadNotifs() {
+  try {
+    const notifs = await api.get("/notifications");
+    const list = document.getElementById("notifList");
+    list.innerHTML = notifs.length ? notifs.map(n => `
+      <div class="flex-between mt-8" style="padding:10px 0;border-bottom:1px solid var(--line);">
+        <div>
+          <strong>${escapeHtml(n.title)}</strong>
+          <span class="badge badge-neutral" style="margin-left:6px;">${escapeHtml(n.type.replace(/_/g," "))}</span><br>
+          <span class="text-soft" style="font-size:12.5px;">${escapeHtml(n.message)}</span>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="deleteNotif(${n.id})">Delete</button>
+      </div>
+    `).join("") : `<div class="empty-state">No notifications sent yet.</div>`;
+  } catch (err) {
+    document.getElementById("notifList").innerHTML = `<div class="empty-state">Could not load notifications.</div>`;
+  }
+}
+
+async function deleteNotif(id) {
+  if (!confirm("Delete this notification?")) return;
+  try {
+    await api.del(`/notifications/${id}`);
+    loadNotifs();
+    loadStats();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+document.getElementById("notifForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearAlert("alert-box-notif");
+  const examId = document.getElementById("notifExamId").value;
+  const payload = {
+    exam: examId ? { id: parseInt(examId, 10) } : null,
+    title: document.getElementById("notifTitle").value.trim(),
+    message: document.getElementById("notifMessage").value.trim(),
+    type: document.getElementById("notifType").value
+  };
+  try {
+    await api.post("/notifications", payload);
+    showAlert("alert-box-notif", "Notification sent.", "success");
+    document.getElementById("notifForm").reset();
+    loadNotifs();
+    loadStats();
+  } catch (err) {
+    showAlert("alert-box-notif", err.message);
+  }
+});
+
+// ---------------- Students ----------------
+async function loadStudents() {
+  try {
+    const students = await api.get("/users");
+    const body = document.getElementById("studentTableBody");
+    body.innerHTML = students.length ? students.map(s => `
+      <tr>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.email)}</td>
+        <td>${s.age}</td>
+        <td>${escapeHtml(s.qualification)}</td>
+        <td>${escapeHtml(s.department || '—')}</td>
+        <td>${escapeHtml(s.interestedExamCategory || '—')}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="6"><div class="empty-state">No students registered yet.</div></td></tr>`;
+  } catch (err) {
+    document.getElementById("studentTableBody").innerHTML = `<tr><td colspan="6">Could not load students.</td></tr>`;
+  }
+}
+
+loadStats();
+loadExamTable();
+loadNotifs();
+loadStudents();
+</script>
+</body>
+</html>

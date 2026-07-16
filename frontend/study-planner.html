@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Planner — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <h1 class="section-title">Personalized Study Roadmap</h1>
+  <p class="section-sub">Pick an exam, tell us your timeline, and get a month-wise, subject-wise plan.</p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">Generate a New Plan</div>
+      <div id="alert-box" class="mt-16"></div>
+      <form id="planForm" class="mt-16">
+        <div class="form-group">
+          <label>Select Exam</label>
+          <select id="examId" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Available Months</label>
+            <input type="number" id="months" min="1" max="24" value="3" required>
+          </div>
+          <div class="form-group">
+            <label>Daily Study Hours</label>
+            <input type="number" id="hours" min="1" max="16" step="0.5" value="4" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Generate Study Plan</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Saved Plans</div>
+      <div id="planList" class="mt-16">Loading&hellip;</div>
+    </div>
+  </div>
+
+  <div id="planDetail" class="card mt-24 hidden"></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/study-planner.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weak Area Analyzer — Exam Companion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="navbar-slot"></div>
+
+<main class="wrap">
+  <h1 class="section-title">Weak Area Analyzer</h1>
+  <p class="section-sub">Log mistakes from your practice tests and let the system flag what needs revision.</p>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-title">Log a Practice Test Result</div>
+      <div id="alert-box" class="mt-16"></div>
+      <form id="weakForm" class="mt-16">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="subject" required placeholder="e.g. Reasoning">
+          </div>
+          <div class="form-group">
+            <label>Topic</label>
+            <input type="text" id="topic" placeholder="e.g. Blood Relations">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Questions Attempted</label>
+            <input type="number" id="totalQuestions" min="1" value="20" required>
+          </div>
+          <div class="form-group">
+            <label>Number of Mistakes</label>
+            <input type="number" id="mistakes" min="0" value="0" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Analyze</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Weakness Breakdown</div>
+      <div id="breakdown" class="mt-16">Loading&hellip;</div>
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <div class="card-title">All Logged Results</div>
+    <div id="allList" class="mt-16">Loading&hellip;</div>
+  </div>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/progress.js"></script>
+</body>
+</html>
